@@ -1,0 +1,213 @@
+@page "/counter"
+@using System.Runtime.InteropServices
+@using BlazorApp3.ApiRequest
+@using BlazorApp3.ApiRequest.Model
+@inject IJSRuntime JsRunTime
+
+<PageTitle>Counter</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Управление пользователями</h2>
+        <button class="btn btn-primary" @onclick="OpenAddModal">
+            <i class="bi bi-plus-circle"></i> Добавить пользователя
+        </button>
+    </div>
+
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Имя</th>
+                <th>Email</th>
+                <th>Телефон</th>
+                <th>Роль</th>
+                <th>Avatar</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (users != null && users.Any())
+            {
+                @foreach (var user in users)
+                {
+                    <tr>
+                        <td>@user.name</td>
+                        <td>@user.email</td>
+                        <td>@user.number</td>
+                        <td>
+                            <span class="badge bg-info">@user.role</span>
+                        </td>
+                        <td>
+                            <small class="text-muted"></small>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-warning me-1" @onclick="OpenEditModal">
+                                <i class="bi bi-pencil"></i> Ред.
+                            </button>
+                            <button class="btn btn-sm btn-danger" @onclick="() => DeleteUser(user.id)">
+                                <i class="bi bi-trash"></i> Уд.
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Нет пользователей для отображения
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@* Модальное окно для добавления/редактирования *@
+<div class="modal fade @(showModal ? "show d-block" : "")" style="background-color: rgba(0,0,0,0.5);" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@(isEditMode ? "Редактировать пользователя" : "Добавить пользователя")</h5>
+                <button type="button" class="btn-close" @onclick="CloseModal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Имя</label>
+                    <input type="text" class="form-control" @bind="editUser.name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" @bind="editUser.email" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" class="form-control" @bind="editUser.number" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-control" @bind="editUser.password" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" @onclick="CloseModal">Отмена</button>
+                <button type="button" class="btn btn-primary" @onclick="userSave">
+                    @(isEditMode ? "Сохранить" : "Добавить")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Nav
+@code {
+    [Inject] private Request _request { get; set; } = default!;
+    private List<UserDataShort> users;
+
+    private UserDataShort? user;
+    
+    private bool showModal = false;
+    private bool isEditMode = false;
+    private UserDataShort editUser = new UserDataShort();
+    private string currentEditId;
+    
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await GetProfile();
+        
+        if (user is null)
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        if (!string.Equals(user.role, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/profile");
+            return;
+        }
+
+        await GetAllUser();
+    }
+    
+    private async Task GetAllUser()
+    {
+        var UserData = await _request.GetAllUsersAsync();
+        users = UserData.data.users ?? new List<UserDataShort>();
+    }
+    
+    private async Task GetProfile()
+    {
+        var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return;
+        }
+
+        var userData = await _request.Profile(token);
+        user = userData;
+    }
+
+    private void OpenAddModal()
+    {
+        editUser = new UserDataShort();
+        isEditMode = false;
+        showModal = true;
+    }
+
+    private void OpenEditModal()
+    {
+        isEditMode = true;
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+        editUser = new UserDataShort();
+    }
+
+    private async Task SaveUser()
+    {
+        CloseModal(); 
+        StateHasChanged();
+    }
+
+    private async Task DeleteUser(int userId)
+    {
+        var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+        await _request.deleteUser(token, userId);
+        await GetAllUser();
+        StateHasChanged();
+    }
+
+    private async Task userCreate()
+    {
+        
+    }
+
+    private async Task userSave()
+    {
+        var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+
+        if (isEditMode)
+        {
+            await _request.editUser(token, editUser);
+            CloseModal();
+            await GetAllUser();
+            StateHasChanged();
+        }
+
+        if (!isEditMode)
+        {
+            await _request.createUser(token, editUser);
+            CloseModal();
+            await GetAllUser();
+            StateHasChanged();
+        }
+    }
+}

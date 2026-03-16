@@ -1,0 +1,204 @@
+@page "/profile"
+@using BlazorApp3.ApiRequest
+@using BlazorApp3.ApiRequest.Model
+<PageTitle>Profile</PageTitle>
+
+<div class="page-profile">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <span class="avatar-initials">AR</span>
+            <button class="btn btn-outline btn-change-photo" type="button">
+                Изменить фото
+            </button>
+        </div>
+
+        <div class="profile-main-info">
+            <h1 class="page-title">Профиль</h1>
+            <p class="profile-subtitle">
+                Управляйте своей личной информацией, контактами и настройками аккаунта.
+            </p>
+
+            <div class="profile-meta">
+                <div class="profile-meta-item">
+                    <span class="label">Статус</span>
+                    <span class="value online">Онлайн</span>
+                </div>
+                <div class="profile-meta-item">
+                    <span class="label">Роль</span>
+                    <span class="value">
+                        @(IsAdmin ? "Администратор" : "Пользователь")
+                    </span>
+                </div>
+                <div class="profile-meta-item">
+                    <span class="label">Дата регистрации</span>
+                    <span class="value">12.03.2025</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-layout">
+        <section class="profile-left">
+            <div class="card profile-card">
+                <h2 class="card-title">Основные данные</h2>
+
+                <div class="form-group">
+                    <label for="fullName">Полное имя</label>
+                    <input id="fullName" class="form-control" value="@(user?.name ?? string.Empty)" />
+                </div>
+
+                <div class="form-group two-cols">
+                    <div>
+                        <label for="email">E-mail</label>
+                        <input id="email" class="form-control" value="@(user?.email ?? string.Empty)" />
+                    </div>
+                    <div>
+                        <label for="phone">Телефон</label>
+                        <input id="phone" class="form-control" value="@(user?.number ?? string.Empty)" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="position">Должность / роль</label>
+                    <input id="position" class="form-control" value="@(user?.role ?? string.Empty)" />
+                </div>
+
+                <div class="form-group">
+                    <label for="about">О себе</label>
+                    <textarea id="about" class="form-control profile-about-input" rows="4">
+Люблю чистый код, UI/UX и продуктивные команды.
+                    </textarea>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary" type="button">Сохранить изменения</button>
+                    <button class="btn btn-outline" type="button">Отменить</button>
+                </div>
+            </div>
+
+            <div class="card profile-card">
+                <h2 class="card-title">Безопасность</h2>
+
+                <div class="security-row">
+                    <div>
+                        <h3 class="security-title">Пароль</h3>
+                        <p class="security-desc">
+                            Рекомендуется менять пароль каждые 3–6 месяцев.
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="button">
+                        Изменить пароль
+                    </button>
+                </div>
+
+                <div class="security-row">
+                    <div>
+                        <h3 class="security-title">Двухфакторная аутентификация</h3>
+                        <p class="security-desc">
+                            Дополнительный уровень защиты вашего аккаунта.
+                        </p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" type="button">
+                        Подключить
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <aside class="profile-right">
+            <div class="card profile-card compact">
+                <h2 class="card-title">Статистика</h2>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="stat-label">Проектов</span>
+                        <span class="stat-value">12</span>
+                        <span class="stat-note positive">+3 за месяц</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Задач</span>
+                        <span class="stat-value">48</span>
+                        <span class="stat-note">из них 36 завершено</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Последний вход</span>
+                        <span class="stat-value">Сегодня, 10:42</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card profile-card compact">
+                <h2 class="card-title">Настройки уведомлений</h2>
+
+                <div class="profile-toggle">
+                    <div class="toggle-text">
+                        <span class="toggle-title">E-mail уведомления</span>
+                        <span class="toggle-desc">Новости, обновления и отчёты.</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="profile-toggle">
+                    <div class="toggle-text">
+                        <span class="toggle-title">Push-уведомления</span>
+                        <span class="toggle-desc">События в реальном времени.</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="profile-toggle">
+                    <div class="toggle-text">
+                        <span class="toggle-title">Еженедельный дайджест</span>
+                        <span class="toggle-desc">Краткий отчёт по активности.</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Nav
+
+@code {
+    [Inject] private Request _request { get; set; } = default!;
+
+    private UserDataShort? user;
+    private bool IsAdmin => string.Equals(user?.role, "admin", StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetProfile();
+    }
+
+    private async Task GetProfile()
+    {
+        var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Nav.NavigateTo("/login", true);
+            return;
+        }
+
+        var userData = await _request.Profile(token);
+
+        if (userData is null)
+        {
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "token");
+            Nav.NavigateTo("/login", true);
+            return;
+        }
+
+        user = userData;
+    }
+}

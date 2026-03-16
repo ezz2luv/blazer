@@ -1,0 +1,95 @@
+@page "/login"
+@using BlazorApp3.ApiRequest
+@using BlazorApp3.ApiRequest.Model
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Nav
+
+<PageTitle>Вход в систему</PageTitle>
+
+<div class="page-login">
+    <div class="login-container">
+        <div class="login-card">
+            <h2 class="login-title">Вход в систему</h2>
+
+            
+            <form @onsubmit="login">
+                <div class="form-group">
+                    <label for="login-input">Логин или email</label>
+                    <input id="login-input" @bind="email" type="text" class="form-control" placeholder="Введите логин" />
+                </div>
+
+                <div class="form-group">
+                    <label for="password-input">Пароль</label>
+                    <input id="password-input" @bind="password" type="password" class="form-control" placeholder="Введите пароль" />
+                </div>
+
+                <div class="form-check">
+                    <input id="remember-input" type="checkbox" class="form-check-input" />
+                    <label class="form-check-label" for="remember-input">Запомнить меня</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login">Войти</button>
+            </form>
+            
+            <div class="login-links">
+                <a href="#">Зарегистрироваться</a>
+                <span class="link-separator">|</span>
+                <a href="#">Забыли пароль?</a>
+            </div>
+
+            <div class="login-divider">
+                <span>или войти через</span>
+            </div>
+            <div class="social-login">
+                <button type="button" class="btn-social" title="Соцсеть 1">●</button>
+                <button type="button" class="btn-social" title="Соцсеть 2">●</button>
+                <button type="button" class="btn-social" title="Соцсеть 3">●</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code
+{
+    [Inject] private Request _request { get; set; } = default!;
+
+    private string email;
+    private string password;
+    private string token;
+    private UserDataShort? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var existingToken = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+
+        if (string.IsNullOrWhiteSpace(existingToken))
+        {
+            return;
+        }
+
+        var profile = await _request.Profile(existingToken);
+
+        if (profile is null)
+        {
+            return;
+        }
+
+        currentUser = profile;
+
+        if (string.Equals(currentUser.role, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/counter", true);
+        }
+        else
+        {
+            Nav.NavigateTo("/profile", true);
+        }
+    }
+
+    public async Task login()
+    {
+        token = await _request.login(email, password);
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "token", token);
+        Nav.NavigateTo("/profile");
+    }
+}

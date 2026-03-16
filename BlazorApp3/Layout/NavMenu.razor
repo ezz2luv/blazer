@@ -1,0 +1,89 @@
+@using BlazorApp3.ApiRequest
+@using BlazorApp3.ApiRequest.Model
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">BlazorApp3</a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="nav flex-column">
+        @if (!IsAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Login
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="register" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Registration
+                </NavLink>
+            </div>    
+        }
+        @if (IsAdmin)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="counter">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Users
+                </NavLink>
+            </div>    
+        }
+        @if (IsAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="profile">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Profile
+                </NavLink>
+            </div>    
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="films">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Films
+                </NavLink>
+            </div>    
+        }
+    </nav>
+</div>
+
+@inject IJSRuntime JSRuntime
+
+@code {
+    private bool collapseNavMenu = true;
+    [Inject] private Request _request { get; set; } = default!;
+    public string? tokenL;
+
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private UserDataShort? user;
+    private bool IsAuthenticated => user is not null && !string.IsNullOrWhiteSpace(tokenL);
+    private bool IsAdmin => IsAuthenticated && string.Equals(user!.role, "admin", StringComparison.OrdinalIgnoreCase);
+
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await GetRole();
+    }
+
+    private async Task GetRole()
+    {
+        var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "token");
+        tokenL = token;
+
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return;
+        }
+
+        var userData = await _request.Profile(token);
+        user = userData;
+    }
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+}
