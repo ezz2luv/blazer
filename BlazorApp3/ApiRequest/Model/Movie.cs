@@ -3,6 +3,7 @@ namespace BlazorApp3.ApiRequest.Model;
 public class MovieDataShort
 {
     public int Id { get; set; }
+    public int? GenreId { get; set; }
     public string Title { get; set; } = null!;
     public string Description { get; set; } = null!;
     public string Genre { get; set; } = null!;
@@ -16,6 +17,7 @@ public class MovieDataShort
 public class MovieUpsertRequest
 {
     public int Id { get; set; }
+    public int? GenreId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Genre { get; set; } = string.Empty;
@@ -32,4 +34,20 @@ public class MovieData
 public class MovieDataContainer
 {
     public List<MovieDataShort> movies { get; set; } = [];
+}
+
+public class GenreDataShort
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}
+
+public class GenreData
+{
+    public GenreDataContainer data { get; set; } = new();
+}
+
+public class GenreDataContainer
+{
+    public List<GenreDataShort> genres { get; set; } = [];
 }

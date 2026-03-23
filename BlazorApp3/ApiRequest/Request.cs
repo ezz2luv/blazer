@@ -157,6 +157,29 @@ public class Request
             return new MovieData();
         }
     }
+    
+    public async Task<GenreData> getGenres()
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync("genres").ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            var responseContent = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrEmpty(responseContent))
+                return new GenreData();
+
+            var genreData = JsonSerializer.Deserialize<GenreData>(responseContent, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+            return genreData ?? new GenreData();
+        }
+        catch (Exception)
+        {
+            return new GenreData();
+        }
+    }
 
     public async Task createMovie(string token, MovieUpsertRequest movie, IBrowserFile? posterFile)
     {
@@ -190,6 +213,8 @@ public class Request
 
         content.Add(new StringContent(movie.Title ?? string.Empty), "title");
         content.Add(new StringContent(movie.Description ?? string.Empty), "description");
+        if (movie.GenreId is > 0)
+            content.Add(new StringContent(movie.GenreId.Value.ToString(CultureInfo.InvariantCulture)), "genreId");
         content.Add(new StringContent(movie.Genre ?? string.Empty), "genre");
         content.Add(new StringContent(movie.ReleaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), "releaseDate");
         content.Add(new StringContent(movie.Rating.ToString(CultureInfo.InvariantCulture)), "rating");

@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "BlazorApp3",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-Pm0oVd2hb3A/I9WXdw5hWJb1KleBDhLtti9zzuiWXpU=",
+    "hash": "sha256-4JkTwK3wfUPSNFcW662hcUTLYAiwX0BptQGZiTWMNDs=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.xanz2e7ksm.js"
@@ -1039,15 +1039,15 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "BlazorApp3.wasm",
-        "name": "BlazorApp3.vvpxbxakh2.wasm",
-        "integrity": "sha256-tU8yoUR6YUL6LI8oPHsnZ8UlnVYT3Y35MdXQC+rkb/o="
+        "name": "BlazorApp3.xzgu6bosi6.wasm",
+        "integrity": "sha256-c/wI3a7HpXK+/szprPGOkTwDhha3YWPGev+X/asET4Y="
       }
     ],
     "pdb": [
       {
         "virtualPath": "BlazorApp3.pdb",
-        "name": "BlazorApp3.m2yq872jz1.pdb",
-        "integrity": "sha256-Am0BsqpKtyrSdRbisigHhW4Tfq0xLNV57KgGzCaULBA="
+        "name": "BlazorApp3.jrpctbnsbh.pdb",
+        "integrity": "sha256-b8Yt5q7ks+0w/U33OEouCfRzCYHcdVFHw9HwOV2nepI="
       }
     ],
     "libraryInitializers": [

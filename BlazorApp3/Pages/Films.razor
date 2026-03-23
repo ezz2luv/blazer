@@ -76,7 +76,13 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Жанр</label>
-                    <input type="text" class="form-control" @bind="editMovie.Genre" />
+                    <select class="form-select" @bind="selectedGenreId">
+                        <option value="">Выберите жанр</option>
+                        @foreach (var genreItem in genres)
+                        {
+                            <option value="@genreItem.Id">@genreItem.Name</option>
+                        }
+                    </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Дата выхода</label>
@@ -108,6 +114,7 @@
 @code {
     [Inject] private Request _request { get; set; } = default!;
     private List<MovieDataShort> movies = [];
+    private List<GenreDataShort> genres = [];
     public string? tokenL;
     private UserDataShort? user;
     private string? ErrorMessage;
@@ -116,6 +123,7 @@
     private bool showModal = false;
     private bool isEditMode = false;
     private MovieUpsertRequest editMovie = new();
+    private int? selectedGenreId;
     private IBrowserFile? selectedPoster;
     private string? selectedPosterName;
     
@@ -124,9 +132,16 @@
         var MovieData = await _request.getMovies();
         movies = MovieData?.data?.movies ?? new List<MovieDataShort>();
     }
+
+    private async Task GetAllGenres()
+    {
+        var genreData = await _request.getGenres();
+        genres = genreData?.data?.genres ?? new List<GenreDataShort>();
+    }
     
     protected override async Task OnInitializedAsync()
     {
+        await GetAllGenres();
         await GetAllMovies();
         await GetRole();
     }
@@ -157,6 +172,7 @@
         {
             ReleaseDate = DateTime.Today
         };
+        selectedGenreId = null;
         selectedPoster = null;
         selectedPosterName = null;
         isEditMode = false;
@@ -171,10 +187,12 @@
             Title = movie.Title,
             Description = movie.Description,
             Genre = movie.Genre,
+            GenreId = movie.GenreId,
             ReleaseDate = movie.ReleaseDate,
             Rating = movie.Rating,
             PosterUrl = movie.PosterUrl
         };
+        selectedGenreId = movie.GenreId;
         selectedPoster = null;
         selectedPosterName = null;
         isEditMode = true;
@@ -185,6 +203,7 @@
     {
         showModal = false;
         editMovie = new MovieUpsertRequest();
+        selectedGenreId = null;
         selectedPoster = null;
         selectedPosterName = null;
     }
@@ -207,6 +226,8 @@
     private async Task SaveMovie()
     {
         editMovie.ReleaseDate = editMovie.ReleaseDate.Date;
+        editMovie.GenreId = selectedGenreId;
+        editMovie.Genre = genres.FirstOrDefault(g => g.Id == selectedGenreId)?.Name ?? string.Empty;
 
         try
         {
